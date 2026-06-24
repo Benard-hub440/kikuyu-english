@@ -1,20 +1,21 @@
+import os
 from flask import Flask, render_template, request, jsonify
 from dictionary_loader import load_dictionary
-from chatbot_helper import handle_chat_message  # <--- 1. Import your new AI logic
+from chatbot_helper import handle_chat_message  #  Importing AI logic
 import difflib
 
 app = Flask(__name__)
 
-# Load dictionary once
-dictionary = load_dictionary("clean_dictionary.json")
+# Load the Dictionary from its absolute path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DICT_PATH = os.path.join(BASE_DIR, "clean_dictionary.json")
+dictionary = load_dictionary(DICT_PATH)
 
 @app.route("/")
 def home():
     return render_template("index.html")
 
-# ---------------------------------------------------------
-# YOUR ORIGINAL TRANSLATE ROUTE (Logic stays the same)
-# ---------------------------------------------------------
+
 @app.route("/translate", methods=["POST"])
 def translate():
     data = request.get_json()
@@ -38,12 +39,11 @@ def translate():
     final_translation = " ".join(translated_words)
     return jsonify({"translation": final_translation})
 
-# ---------------------------------------------------------
-# NEW: AI CHATBOT ROUTE (Incorporating the Agent)
-# ---------------------------------------------------------
+#   The new AI CHATBOT ROUTE (Incorporating the Agent)
+
 @app.route("/chat", methods=["POST"])
 def chat():
-    # Get JSON data from frontend (matches your sendMessage JS function)
+    # Get JSON data from frontend 
     data = request.get_json()
     user_message = data.get("message", "")
 
@@ -59,4 +59,4 @@ def chat():
     })
 
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', debug=True)
+    app.run(host='0.0.0.0', port=5001, debug=True)
