@@ -12,3 +12,4 @@ ENV/
 *.code-workspace
 Kikuyu_Translator_Technical_Report.pdf
 list_models.pyc
+.env

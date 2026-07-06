@@ -1,7 +1,7 @@
 import google.generativeai as genai
 
 # Setup the API Key
-genai.configure(api_key="AIzaSyBk236f-LmbkMwTa6cG6eD84S_EdCTXPzY")
+genai.configure(api_key="YOUR API KEY")
 
 print("Listing models...")
 try:
