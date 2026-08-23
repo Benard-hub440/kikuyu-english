@@ -10,7 +10,7 @@ Features
 
 ## Tech Stack
 
-* **Backend:** Python , Flask
+* **Backend:** Python, FastAPI
 * **Frontend:** HTML, CSS
 * **Environment:** Linux (Kali/Debian), Git, Virtual Environments (`venv`)
 
@@ -36,12 +36,26 @@ pip install -r requirements.txt
 
 ```
 
-4. **Run the application:**
-   ```bash
-python3 app.py
+4. **Start Ollama and download the local Qwen model (one time):**
+
+```bash
+ollama serve
+ollama pull qwen2.5:1.5b
 ```
 
-*The application will be accessible at `[http://127.0.0.1:5000] or you can specify the port on your localhost)`*
+5. **Run the application:**
+   ```bash
+.venv/bin/python app.py
+```
+
+*The application will be accessible at `http://127.0.0.1:5001`.*
+
+The chat assistant uses your local Ollama service with `qwen2.5:1.5b` by default. You can override this in `.env`:
+
+```bash
+OLLAMA_MODEL=qwen2.5-coder:7b
+OLLAMA_HOST=http://127.0.0.1:11434
+```
 
 ## Project Structure
 

@@ -1,19 +1,11 @@
-import os
 import sys
 import subprocess
 
-def check_env():
-    if not os.path.exists(".env"):
-        print("Error: .env file not found!")
-        print("Please create a .env file with your GEMINI_API_KEY.")
-        return False
-    return True
-
 def check_dependencies():
     try:
-        import flask
-        import google.generativeai
-        import dotenv
+        import fastapi
+        import uvicorn
+        import requests
         return True
     except ImportError as e:
         print(f"Missing dependency: {e.name}")
@@ -28,15 +20,12 @@ def check_dependencies():
 def main():
     print("Starting Kikuyu-English Translator...")
     
-    if not check_env():
-        return
-
     if not check_dependencies():
         print("Please run: pip install -r requirements.txt")
         return
 
     # Run the app
-    print("Environment check passed. Starting Flask server...")
+    print("Environment check passed. Starting FastAPI server...")
     try:
         subprocess.run([sys.executable, "app.py"])
     except KeyboardInterrupt:

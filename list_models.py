@@ -1,12 +1,19 @@
-import google.generativeai as genai
+"""List the models available from the local Ollama service."""
 
-# Setup the API Key
-genai.configure(api_key="YOUR API KEY")
+import requests
 
-print("Listing models...")
-try:
-    for m in genai.list_models():
-        if 'generateContent' in m.supported_generation_methods:
-            print(m.name)
-except Exception as e:
-    print(f"Error: {e}")
+from ollama import OLLAMA_HOST
+
+
+def main():
+    try:
+        response = requests.get(f"{OLLAMA_HOST}/api/tags", timeout=10)
+        response.raise_for_status()
+        for model in response.json().get("models", []):
+            print(model["name"])
+    except requests.RequestException as error:
+        print(f"Could not reach Ollama at {OLLAMA_HOST}: {error}")
+
+
+if __name__ == "__main__":
+    main()

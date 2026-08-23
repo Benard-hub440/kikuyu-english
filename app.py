@@ -1,62 +1,62 @@
-import os
-from flask import Flask, render_template, request, jsonify
-from dictionary_loader import load_dictionary
-from chatbot_helper import handle_chat_message  #  Importing AI logic
 import difflib
+import os
 
-app = Flask(__name__)
+import uvicorn
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
+from starlette.requests import Request
 
-# Load the Dictionary from its absolute path
+from chatbot_helper import handle_chat_message
+from dictionary_loader import load_dictionary
+
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DICT_PATH = os.path.join(BASE_DIR, "clean_dictionary.json")
+
+app = FastAPI(title="Kikuyu-English Translator")
+app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 dictionary = load_dictionary(DICT_PATH)
 
-@app.route("/")
-def home():
-    return render_template("index.html")
+
+class TranslationRequest(BaseModel):
+    word: str = ""
 
 
-@app.route("/translate", methods=["POST"])
-def translate():
-    data = request.get_json()
-    sentence = data.get("word", "").lower()
-    words = sentence.split()
+class ChatRequest(BaseModel):
+    message: str = ""
+
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    return templates.TemplateResponse(request, "index.html")
+
+
+@app.post("/translate")
+def translate(payload: TranslationRequest):
     translated_words = []
 
-    for word in words:
+    for word in payload.word.lower().split():
         if word in dictionary:
             translated_words.append(dictionary[word])
-        else:
-            possible_matches = difflib.get_close_matches(
-                word, dictionary.keys(), n=1, cutoff=0.6
-            )
-            if possible_matches:
-                closest_word = possible_matches[0]
-                translated_words.append(dictionary[closest_word])
-            else:
-                translated_words.append("[unknown]")
+            continue
 
-    final_translation = " ".join(translated_words)
-    return jsonify({"translation": final_translation})
+        possible_matches = difflib.get_close_matches(word, dictionary.keys(), n=1, cutoff=0.6)
+        translated_words.append(dictionary[possible_matches[0]] if possible_matches else "[unknown]")
 
-#   The new AI CHATBOT ROUTE (Incorporating the Agent)
+    return {"translation": " ".join(translated_words)}
 
-@app.route("/chat", methods=["POST"])
-def chat():
-    # Get JSON data from frontend 
-    data = request.get_json()
-    user_message = data.get("message", "")
 
-    if not user_message:
-        return jsonify({"response": "I didn't catch that. Try again?"}), 400
+@app.post("/chat")
+def chat(payload: ChatRequest):
+    if not payload.message.strip():
+        raise HTTPException(status_code=400, detail="I didn't catch that. Try again?")
 
-    # Call the AI logic from our helper file
-    # This function extracts the word and talks to Gemini
-    bot_reply = handle_chat_message(user_message)
+    return {"response": handle_chat_message(payload.message)}
 
-    return jsonify({
-        "response": bot_reply
-    })
 
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    uvicorn.run("app:app", host="0.0.0.0", port=5001, reload=True)
