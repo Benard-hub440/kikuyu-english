@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kikuyu-English Trial Translator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Kikuyu-English Translator</h1>
+        <p class="subtitle">Translate Kikuyu words into English</p>
+        <input type="text" id="wordInput" placeholder="Enter Kikuyu word" required>
+        <button onclick="translateWord()">Translate</button>
+        <div class="result-box">
+            <h2 id="result">Translation appears here</h2>
+        </div>
+    </div>
+
+    <div id="chat-circle" onclick="toggleChat()">
+        <span>💬</span>
+    </div>
+
+    <div class="chat-box" id="chat-box" style="display: none;">
+        <div class="chat-header">
+            <h3>Kikuyu AI Assistant</h3>
+            <span class="close-btn" onclick="toggleChat()">×</span>
+        </div>
+        <div id="chat-window" class="chat-content">
+            <div class="bot-style">Hello! I'm your AI assistant. Ask me anything about Kikuyu words.</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+<script>
+    // 1.TRANSLATE FUNCTION
+    function translateWord() {
+        let word = document.getElementById("wordInput").value;
+        fetch("/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ word: word })
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("result").innerText = data.translation;
+        });
+    }
+
+    // 2. THE CHATBOT LOGIC
+    function sendMessage() {
+        const userInput = document.getElementById("chat-input").value;
+        if (!userInput) return;
+
+        appendMessage(userInput, "user-style");
+
+        fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: userInput })
+        })
+        .then(response => response.json())
+        .then(data => {
+            appendMessage(data.response, "bot-style");
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            appendMessage("Sorry, I'm having trouble connecting to the server.", "bot-style");
+        });
+        
+        document.getElementById("chat-input").value = "";
+    }
+
+    // UI HELPERS (Crucial for the chatbot to work)
+    function appendMessage(text, className) {
+        const chatWindow = document.getElementById("chat-window");
+        const messageElement = document.createElement("div"); // Using div for better layout
+        messageElement.innerText = text;
+        messageElement.className = className; 
+        chatWindow.appendChild(messageElement);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function toggleChat() {
+        const chatBox = document.getElementById("chat-box");
+        chatBox.style.display = (chatBox.style.display === "none") ? "flex" : "none";
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === "Enter") { sendMessage(); }
+    }
+</script>
+
+</body>
+</html>

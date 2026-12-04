@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.chroma/
+.venv/
+env/
+venv/
+ENV/
+# Local environment configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.idea/
+*.code-workspace
+Kikuyu_Translator_Technical_Report.pdf
+list_models.pyc
+.git_backup
+.chroma
