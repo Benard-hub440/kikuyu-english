@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.chroma/
 .venv/
 env/
 venv/
@@ -17,3 +18,5 @@ ENV/
 *.code-workspace
 Kikuyu_Translator_Technical_Report.pdf
 list_models.pyc
+.git_backup
+.chroma

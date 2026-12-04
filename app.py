@@ -1,6 +1,6 @@
 import difflib
 import os
-
+ 
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -52,11 +52,7 @@ def translate(payload: TranslationRequest):
 
 @app.post("/chat")
 def chat(payload: ChatRequest):
-    if not payload.message.strip():
-        raise HTTPException(status_code=400, detail="I didn't catch that. Try again?")
-
     return {"response": handle_chat_message(payload.message)}
-
 
 if __name__ == "__main__":
     uvicorn.run("app:app", host="0.0.0.0", port=5001, reload=True)

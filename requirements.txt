@@ -3,3 +3,11 @@ uvicorn[standard]
 Jinja2==3.1.6
 requests==2.34.2
 python-dotenv
+<<<<<<< HEAD
+=======
+ollama
+httpx
+langchain-chroma
+langchain-ollama
+
+>>>>>>> master
