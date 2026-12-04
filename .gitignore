@@ -20,3 +20,5 @@ Kikuyu_Translator_Technical_Report.pdf
 list_models.pyc
 .git_backup
 .chroma
+ollama.py
+list_models.py
